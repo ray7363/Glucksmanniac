@@ -10,7 +10,8 @@ public class EnemyHP : MonoBehaviour, IDamageable
     public float CurrentHealth => currentHealth;
     public bool IsDead => currentHealth <= 0;
     public event Action<float, IDamager> OnDamaged;
-    public event Action OnDeath;
+    public event Action OnEnemyDeath;
+    public static event Action<EnemyHP> OnAnyEnemyDeath;
 
     private void Awake()
     {
@@ -32,7 +33,8 @@ public class EnemyHP : MonoBehaviour, IDamageable
 
     private void Die()
     {
-        OnDeath?.Invoke();
+        OnEnemyDeath?.Invoke();
+        OnAnyEnemyDeath?.Invoke(this);
         Destroy(gameObject);
     }
 }

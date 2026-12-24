@@ -15,13 +15,13 @@ public class EnemyReactions : MonoBehaviour
     private void OnEnable()
     {
         enemyHP.OnDamaged += HandleDamaged;
-        enemyHP.OnDeath += HandleDeath;
+        enemyHP.OnEnemyDeath += HandleDeath;
     }
 
     private void OnDisable()
     {
         enemyHP.OnDamaged -= HandleDamaged;
-        enemyHP.OnDeath -= HandleDeath;
+        enemyHP.OnEnemyDeath -= HandleDeath;
     }
 
     private void HandleDamaged(float damageAmount, IDamager damager)
