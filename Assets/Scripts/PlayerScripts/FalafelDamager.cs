@@ -1,0 +1,47 @@
+using UnityEngine;
+
+public class FalafelDamager : MonoBehaviour, IDamager
+{
+    [SerializeField] private float damage = 20f;
+    [SerializeField] private float knockbackForce = 6f;
+    [SerializeField] private float speed = 25f;
+    [SerializeField] private float lifetime = 3f;
+
+    private Rigidbody rb;
+
+    public float Damage => damage;
+    public float KnockbackForce => knockbackForce;
+    public Transform SourceTransform => transform;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    private void Start()
+    {
+        Destroy(gameObject, lifetime);
+    }
+
+    public void Launch(Vector3 direction)
+    {
+        transform.forward = direction;
+        rb.linearVelocity = direction.normalized * speed;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player")) return;
+
+        if (other.TryGetComponent<IDamageable>(out var target))
+        {
+            target.TakeDamage(damage, this);
+            Destroy(gameObject);
+        }
+
+        if (!other.isTrigger)
+        {
+            Destroy(gameObject);
+        }
+    }
+}
