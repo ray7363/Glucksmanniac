@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ModifierManager : MonoBehaviour
+{
+    [Header("Modifier Pools")]
+    [SerializeField] private BuffData[] buffs;
+    [SerializeField] private DebuffData[] debuffs;
+
+    [Header("References")]
+    [SerializeField] private GlucksmannController glucksmann;
+
+    private List<ActiveModifier> activeModifiers = new List<ActiveModifier>();
+    private ModifierChoice[] currentChoices = new ModifierChoice[2];
+
+    public ModifierChoice[] CurrentChoices => currentChoices;
+
+    public void GenerateChoices()
+    {
+        List<ModifierChoice> possibleChoices = new List<ModifierChoice>();
+
+        foreach (BuffData buff in buffs)
+        {
+            if (!IsCategoryAvailable(buff.Category))
+                continue;
+
+            foreach (DebuffData debuff in debuffs)
+            {
+                if (!IsCategoryAvailable(debuff.Category))
+                    continue;
+
+                if (buff.Category == debuff.Category)
+                    continue;
+
+                possibleChoices.Add(new ModifierChoice(buff, debuff));
+            }
+        }
+
+        currentChoices[0] = null;
+        currentChoices[1] = null;
+
+        for (int i = 0; i < 2 && possibleChoices.Count > 0; i++)
+        {
+            int index = Random.Range(0, possibleChoices.Count);
+            ModifierChoice choice = possibleChoices[index];
+
+            currentChoices[i] = choice;
+
+            possibleChoices.RemoveAll(x =>
+                x.buff == choice.buff || x.debuff == choice.debuff);
+        }
+    }
+
+    private bool IsCategoryAvailable(ModifierCategory category)
+    {
+        foreach (ActiveModifier modifier in activeModifiers)
+        {
+            if (modifier.data.Category == category)
+                return false;
+        }
+
+        return true;
+    }
+
+    public void ApplyChoice(int index)
+    {
+        if (index < 0 || index >= currentChoices.Length)
+            return;
+
+        ModifierChoice choice = currentChoices[index];
+
+        if (choice == null)
+            return;
+
+        ApplyModifier(choice.buff);
+        ApplyModifier(choice.debuff);
+
+        currentChoices[0] = null;
+        currentChoices[1] = null;
+    }
+
+    private void ApplyModifier(ModifierData modifier)
+    {
+        modifier.Apply(glucksmann);
+
+        activeModifiers.Add(
+            new ActiveModifier(modifier, modifier.Duration));
+    }
+
+    public void AdvanceModifiers()
+    {
+        for (int i = activeModifiers.Count - 1; i >= 0; i--)
+        {
+            ActiveModifier modifier = activeModifiers[i];
+
+            if (modifier.remainingDuration == 0)
+                continue;
+
+            modifier.remainingDuration--;
+
+            if (modifier.remainingDuration <= 0)
+            {
+                modifier.data.Remove(glucksmann);
+                activeModifiers.RemoveAt(i);
+            }
+        }
+    }
+}

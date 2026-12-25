@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6949f49dd8b418887171a7dc6eb0314, type: 3}
+  m_Name: JumpDebuffT3
+  m_EditorClassIdentifier: Assembly-CSharp::JumpHeightDebuff
+  modifierName: Jump Penalty 3
+  description: Decreases your jump height by 66%. lasts for 2 levels
+  category: 1
+  duration: 2
+  multiplier: 0.33

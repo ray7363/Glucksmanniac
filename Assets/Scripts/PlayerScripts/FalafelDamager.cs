@@ -9,7 +9,7 @@ public class FalafelDamager : MonoBehaviour, IDamager
 
     private Rigidbody rb;
 
-    public float Damage => damage;
+    public float Damage { get => damage; set => damage = value; }
     public float KnockbackForce => knockbackForce;
     public Transform SourceTransform => transform;
 

@@ -1,57 +1,61 @@
+using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using DG.Tweening;
+using TMPro;
 
 public class GlucksmannController : MonoBehaviour
 {
-    [Header("Movement Settings")] 
-    [SerializeField] private float moveSpeed;
+    [Header("Movement Settings")] [SerializeField]
+    private float moveSpeed = 5f;
+
     [SerializeField] private float groundAcceleration = 75f;
     [SerializeField] private float groundDeceleration = 60f;
     [SerializeField] private float airAcceleration = 35f;
     [SerializeField] private float airDeceleration = 15f;
     [SerializeField] private float turnAroundMultiplier = 2.2f;
-    
-    [Header("Jump and Gravity")]
-    [SerializeField] private float jumpSpeed = 10f;
-    [SerializeField] private float upwardsGravity = -32f;
-    [SerializeField] private float fallingGravity = -48f;
+
+    [Header("Jump and Gravity")] [SerializeField]
+    private float jumpSpeed = 10f;
+
+    [SerializeField] private float upwardsGravity = 32f;
+    [SerializeField] private float fallingGravity = 48f;
     [SerializeField] private float maxFallSpeed = 28f;
-    [SerializeField, Range(0f, 1f)] private float jumpCutMultiplier = 0.5f;
-    
-    [Header("Crouch Settings")]
-    [SerializeField] private Vector3 originalScale = new Vector3(0.7f, 1f, 1f);
+    [SerializeField, Range(0f, 1f)] private float jumpCutMultiplier = 0.7f;
+
+    [Header("Crouch Settings")] [SerializeField]
+    private Vector3 originalScale = new Vector3(0.7f, 1f, 1f);
+
     [SerializeField] private Vector3 crouchScale = new Vector3(0.7f, 0.5f, 1f);
     [SerializeField] private float crouchTweenDuration = 0.12f;
-    
-    [Header("Misc")]
-    [SerializeField] private float coyoteTime = 0.12f;
+
+    [Header("Misc")] [SerializeField] private float coyoteTime = 0.12f;
     [SerializeField] private float jumpBufferTime = 0.14f;
     [SerializeField] private float apexThreshold = 2.5f;
     [SerializeField, Range(0.1f, 1f)] private float apexGravityMultiplier = 0.55f;
     [SerializeField] private float longJumpForwardSpeed = 17f;
     [SerializeField] private float longJumpUpSpeed = 9.5f;
     [SerializeField] private float minLongJumpMoveInput = 0.5f;
-    
-    [Header("References")]
-    [SerializeField] private Transform cameraTransform;
-  
-    [Header("Particles")]
-    [SerializeField] private ParticleSystem landingParticles;
+
+    [Header("References")] [SerializeField]
+    private Transform cameraTransform;
+
+    [Header("Particles")] [SerializeField] private ParticleSystem landingParticles;
     [SerializeField] private ParticleSystem jumpParticles;
 
-    [Header("Combat")] 
-    [SerializeField] private FalafelDamager falafelPrefab;
+    [Header("Combat")] [SerializeField] private FalafelDamager falafelPrefab;
     [SerializeField] private FalafelDamager chargedFalafelPrefab;
+    [SerializeField] private int maxAmmunition;
+    [SerializeField] private float reloadTime;
     [SerializeField] private float chargeDuration;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float maxAimDistance = 100f;
     [SerializeField] private LayerMask aimLayerMask = ~0;
     [SerializeField] private float shootCooldown = 0.25f;
-   
-    [Header("Aiming & Cameras")]
+
+    [Header("Aiming & Cameras")] 
     [SerializeField] private CinemachineCamera platformerCamera;
     [SerializeField] private CinemachineCamera aimCamera;
     [SerializeField] private Image crosshairImage;
@@ -60,19 +64,42 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private CinemachineImpulseSource chargeImpulseSource;
     [SerializeField] private float chargeRumbleInterval = 0.1f;
 
-    [Header("Audio")] 
-    [SerializeField] private AudioSource chargeSound;
+    [Header("Reload UI")] 
+    [SerializeField] private Image[] reloadImages;
+    [SerializeField] private TextMeshProUGUI reloadText;
+    [SerializeField] private float blinkDuration = 0.5f;
+
+    [Header("Audio")] [SerializeField] private AudioSource chargeSound;
     [SerializeField] private AudioClip enemyDeathVoiceClip;
-    
-    [Header("Ground Detection")]
+
+    [Header("Ground Detection")] 
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckRadius = 0.25f;
     [SerializeField] private LayerMask groundLayer;
 
-    [Header("Unlockable Actions")]
+    [Header("Unlockable Actions")] 
     [SerializeField] private bool canChargeShot;
     [SerializeField] private bool canLongJump;
-    
+    [SerializeField] private bool isDamageBuffed;
+
+    [Header("Modifiers")] 
+    [Range(0, 3), SerializeField] private float moveSpeedMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float jumpSpeedMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float gravityMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float maxFallSpeedMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float longJumpForwardSpeedMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float reloadTimeMultiplier = 1f;
+    [Range(0, 3), SerializeField] private float chargeDurationMultiplier = 1f;
+
+    public float MoveSpeed => moveSpeed * moveSpeedMultiplier;
+    public float JumpSpeed => jumpSpeed * jumpSpeedMultiplier;
+    public float UpwardsGravity => upwardsGravity * gravityMultiplier;
+    public float FallingGravity => fallingGravity * gravityMultiplier;
+    public float ReloadTime => reloadTime * reloadTimeMultiplier;
+    public float ChargeDuration => chargeDuration * chargeDurationMultiplier;
+    public float LongJumpForwardSpeed => longJumpForwardSpeed * longJumpForwardSpeedMultiplier;
+    public float MaxFallSpeed => maxFallSpeed * maxFallSpeedMultiplier;
+
     private Rigidbody rb;
     private PlayerInput pi;
     private Vector2 Move;
@@ -91,24 +118,29 @@ public class GlucksmannController : MonoBehaviour
     private bool isCrouching;
     private int loopStartSample;
     private int loopEndSample;
-    
+    private float reloadTimer;
+    private int currentAmmunition;
+    private bool isReloading;
+    private Tween blinkTween;
+    private Coroutine reloadCoroutine;
+
     private bool IsGrounded => Physics.CheckSphere(
-        groundCheck.position, 
-        groundCheckRadius, 
-        groundLayer, 
+        groundCheck.position,
+        groundCheckRadius,
+        groundLayer,
         QueryTriggerInteraction.Ignore
     );
-    
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         pi = GetComponent<PlayerInput>();
-        
+
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
         }
-        
+
         platformerOrbit = platformerCamera.GetComponent<CinemachineOrbitalFollow>();
         aimOrbit = aimCamera.GetComponent<CinemachineOrbitalFollow>();
     }
@@ -117,6 +149,8 @@ public class GlucksmannController : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        currentAmmunition = maxAmmunition;
+        ResetReloadUI();
         if (crosshairImage != null)
         {
             Color c = crosshairImage.color;
@@ -125,7 +159,7 @@ public class GlucksmannController : MonoBehaviour
             crosshairImage.gameObject.SetActive(false);
         }
     }
-    
+
     private void FixedUpdate()
     {
         HandleMovement();
@@ -137,6 +171,11 @@ public class GlucksmannController : MonoBehaviour
         shootTimer -= Time.deltaTime;
         jumpBufferTimer -= Time.deltaTime;
 
+        if (isAiming && isReloading)
+        {
+            SetAimMode(false);
+        }
+        
         bool grounded = IsGrounded;
         if (grounded)
         {
@@ -168,19 +207,19 @@ public class GlucksmannController : MonoBehaviour
                 if (chargeRumbleTimer <= 0f)
                 {
                     chargeRumbleTimer = chargeRumbleInterval;
-                    float chargePercent = Mathf.Clamp01(chargeTimer / chargeDuration);
+                    float chargePercent = Mathf.Clamp01(chargeTimer / ChargeDuration);
                     Vector3 rumble = Random.insideUnitSphere * (0.04f * chargePercent);
                     chargeImpulseSource.GenerateImpulse(rumble);
                 }
             }
         }
     }
-    
+
     private void LateUpdate()
     {
         wasGrounded = IsGrounded;
     }
-    
+
     private Vector3 GetCameraRelativeMoveDirection()
     {
         Vector3 moveDirection = new Vector3(Move.x, 0f, Move.y);
@@ -194,6 +233,7 @@ public class GlucksmannController : MonoBehaviour
             camRight.Normalize();
             moveDirection = (camForward * Move.y) + (camRight * Move.x);
         }
+
         return Vector3.ClampMagnitude(moveDirection, 1f);
     }
 
@@ -201,7 +241,7 @@ public class GlucksmannController : MonoBehaviour
     {
         Vector3 moveDirection = GetCameraRelativeMoveDirection();
         Vector3 currentHorizontal = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-        Vector3 targetHorizontal = moveDirection * moveSpeed;
+        Vector3 targetHorizontal = moveDirection * MoveSpeed;
 
         bool grounded = IsGrounded;
         bool hasInput = moveDirection.sqrMagnitude > 0.01f;
@@ -222,14 +262,15 @@ public class GlucksmannController : MonoBehaviour
             accelRate = grounded ? groundDeceleration : airDeceleration;
         }
 
-        if (isLongJumping && !grounded && currentHorizontal.magnitude > moveSpeed)
+        if (isLongJumping && !grounded && currentHorizontal.magnitude > MoveSpeed)
         {
             Vector3 steerForce = moveDirection * (airAcceleration * 0.6f * Time.fixedDeltaTime);
-            currentHorizontal = Vector3.ClampMagnitude(currentHorizontal + steerForce, longJumpForwardSpeed);
+            currentHorizontal = Vector3.ClampMagnitude(currentHorizontal + steerForce, LongJumpForwardSpeed);
         }
         else
         {
-            currentHorizontal = Vector3.MoveTowards(currentHorizontal, targetHorizontal, accelRate * Time.fixedDeltaTime);
+            currentHorizontal =
+                Vector3.MoveTowards(currentHorizontal, targetHorizontal, accelRate * Time.fixedDeltaTime);
         }
 
         rb.linearVelocity = new Vector3(currentHorizontal.x, rb.linearVelocity.y, currentHorizontal.z);
@@ -248,12 +289,12 @@ public class GlucksmannController : MonoBehaviour
             {
                 SetCrouching(false);
                 verticalVelocity = longJumpUpSpeed;
-                horizontalVelocity = moveDir.normalized * longJumpForwardSpeed;
+                horizontalVelocity = moveDir.normalized * LongJumpForwardSpeed;
                 isLongJumping = true;
             }
             else
             {
-                verticalVelocity = jumpSpeed;
+                verticalVelocity = JumpSpeed;
                 isLongJumping = false;
             }
 
@@ -270,10 +311,11 @@ public class GlucksmannController : MonoBehaviour
                 {
                     verticalVelocity *= jumpCutMultiplier;
                 }
+
                 jumpCutQueued = false;
             }
 
-            float activeGravity = verticalVelocity > 0f ? upwardsGravity : fallingGravity;
+            float activeGravity = verticalVelocity > 0f ? -UpwardsGravity : -FallingGravity;
 
             if (Mathf.Abs(verticalVelocity) < apexThreshold)
             {
@@ -281,12 +323,12 @@ public class GlucksmannController : MonoBehaviour
             }
 
             verticalVelocity += activeGravity * Time.fixedDeltaTime;
-            verticalVelocity = Mathf.Max(verticalVelocity, -maxFallSpeed);
+            verticalVelocity = Mathf.Max(verticalVelocity, -MaxFallSpeed);
         }
 
         rb.linearVelocity = new Vector3(horizontalVelocity.x, verticalVelocity, horizontalVelocity.z);
     }
-    
+
     private void OnEnable()
     {
         pi.onActionTriggered += HandleActionTriggered;
@@ -298,7 +340,7 @@ public class GlucksmannController : MonoBehaviour
         pi.onActionTriggered -= HandleActionTriggered;
         EnemyHP.OnAnyEnemyDeath -= EnemyDeathEvents;
     }
-    
+
     private void HandleActionTriggered(InputAction.CallbackContext context)
     {
         switch (context.action.name)
@@ -316,20 +358,28 @@ public class GlucksmannController : MonoBehaviour
                 {
                     jumpCutQueued = true;
                 }
+
                 break;
 
             case "Aim":
-                if (context.performed)
+                if (context.performed && !isReloading)
                     SetAimMode(true);
-                else if (context.canceled)
+                else if (context.canceled && !isReloading)
                 {
                     SetAimMode(false);
                     isCharging = false;
                     chargeTimer = 0f;
                 }
+
                 break;
 
             case "Attack":
+                if (currentAmmunition <= 0)
+                {
+                    Debug.Log("No ammunition");
+                    return;
+                }
+
                 if (!canChargeShot)
                 {
                     if (context.performed && isAiming)
@@ -344,7 +394,7 @@ public class GlucksmannController : MonoBehaviour
                     }
                     else if (context.canceled && isCharging)
                     {
-                        bool isFullyCharged = chargeTimer >= chargeDuration && chargedFalafelPrefab != null;
+                        bool isFullyCharged = chargeTimer >= ChargeDuration && chargedFalafelPrefab != null;
                         FalafelDamager prefabToFire = isFullyCharged ? chargedFalafelPrefab : falafelPrefab;
 
                         isCharging = false;
@@ -354,6 +404,7 @@ public class GlucksmannController : MonoBehaviour
                             Shoot(prefabToFire, isFullyCharged);
                     }
                 }
+
                 break;
             case "Crouch":
                 if (context.performed)
@@ -364,6 +415,14 @@ public class GlucksmannController : MonoBehaviour
                 {
                     SetCrouching(false);
                 }
+
+                break;
+            case "Reload":
+                if (context.performed && !isReloading)
+                {
+                    StartReload();
+                }
+
                 break;
         }
     }
@@ -385,8 +444,8 @@ public class GlucksmannController : MonoBehaviour
             if (Vector3.Dot(toHit, cameraTransform.forward) > 0f)
             {
                 float distFromFirePoint = toHit.magnitude;
-                targetPoint = distFromFirePoint < 1.5f 
-                    ? firePoint.position + cameraTransform.forward * 1.5f 
+                targetPoint = distFromFirePoint < 1.5f
+                    ? firePoint.position + cameraTransform.forward * 1.5f
                     : hit.point;
             }
         }
@@ -398,7 +457,10 @@ public class GlucksmannController : MonoBehaviour
         Vector3 spawnPosition = firePoint.position + shootDirection * safeSpawnOffset;
 
         FalafelDamager projectile = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
+        if (isDamageBuffed) projectile.Damage *= 2;
         projectile.Launch(shootDirection);
+        currentAmmunition = prefabToSpawn == falafelPrefab ? currentAmmunition - 1 : currentAmmunition - 3;
+        Debug.Log(currentAmmunition);
 
         if (isCharged && chargeImpulseSource != null)
         {
@@ -419,7 +481,7 @@ public class GlucksmannController : MonoBehaviour
         Vector3 targetScale = isCrouching ? crouchScale : originalScale;
         transform.DOScale(targetScale, crouchTweenDuration).SetEase(isCrouching ? Ease.OutQuad : Ease.OutBack);
     }
-    
+
     private void SetAimMode(bool aiming)
     {
         isAiming = aiming;
@@ -451,8 +513,125 @@ public class GlucksmannController : MonoBehaviour
         }
     }
 
+    public void StartReload()
+    {
+        if (isReloading || currentAmmunition >= maxAmmunition)
+            return;
+
+        reloadCoroutine = StartCoroutine(Reload());
+    }
+
+    
+    private IEnumerator Reload()
+    {
+        isReloading = true;
+
+        foreach (Image img in reloadImages)
+        {
+            if (img == null) continue;
+            img.fillAmount = 0f;
+            img.gameObject.SetActive(true);
+        }
+
+        if (reloadText != null)
+        {
+            reloadText.gameObject.SetActive(true);
+            reloadText.alpha = 1f;
+            blinkTween = reloadText.DOFade(0.15f, blinkDuration)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo);
+        }
+
+        float elapsed = 0f;
+        while (elapsed < reloadTime)
+        {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / reloadTime);
+
+            foreach (Image img in reloadImages)
+            {
+                if (img != null)
+                    img.fillAmount = progress;
+            }
+
+            yield return null;
+        }
+        currentAmmunition = maxAmmunition;
+        isReloading = false;
+        reloadCoroutine = null;
+        ResetReloadUI();
+    }
+    
+    private void ResetReloadUI()
+    {
+        foreach (Image img in reloadImages)
+        {
+            if (img == null) continue;
+            img.fillAmount = 0f;
+            img.gameObject.SetActive(false);
+        }
+
+        if (reloadText != null)
+        {
+            blinkTween?.Kill();
+            reloadText.alpha = 1f;
+            reloadText.gameObject.SetActive(false);
+        }
+    }
+
+
     private void EnemyDeathEvents(EnemyHP deadEnemy)
     {
         SoundFXManager.instance.PlaySound(enemyDeathVoiceClip, transform);
+    }
+
+    public void ModifyMoveSpeed(float multiplier)
+    {
+        moveSpeedMultiplier *= multiplier;
+    }
+
+    public void ModifyJumpSpeed(float multiplier)
+    {
+        jumpSpeedMultiplier *= multiplier;
+    }
+
+    public void ModifyGravity(float multiplier)
+    {
+        gravityMultiplier *= multiplier;
+    }
+
+    public void ModifyMaxFallSpeed(float multiplier)
+    {
+        maxFallSpeedMultiplier *= multiplier;
+    }
+
+    public void ModifyLongJumpForwardSpeed(float multiplier)
+    {
+        longJumpForwardSpeedMultiplier *= multiplier;
+    }
+
+    public void ModifyReloadTime(float multiplier)
+    {
+        reloadTimeMultiplier *= multiplier;
+    }
+
+    public void ModifyChargeDuration(float multiplier)
+    {
+        chargeDurationMultiplier *= multiplier;
+    }
+
+    public void ToggleLongJumps(bool b)
+    {
+        canLongJump = b;
+    }
+
+    public void ToggleCharging(bool b)
+    {
+        canChargeShot = b;
+    }
+
+    public void ToggleDamageBoost(bool b)
+    {
+        isDamageBuffed = b;
     }
 }
