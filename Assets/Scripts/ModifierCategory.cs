@@ -11,4 +11,6 @@ public enum ModifierCategory
     Ammunition,
     ChargeShotToggle,
     LongJumpToggle,
+    PixelatedScreenShader,
+    ImpactFramesShader,
 }

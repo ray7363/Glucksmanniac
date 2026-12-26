@@ -12,6 +12,7 @@ public class EnemyHP : MonoBehaviour, IDamageable
     public event Action<float, IDamager> OnDamaged;
     public event Action OnEnemyDeath;
     public static event Action<EnemyHP> OnAnyEnemyDeath;
+    public static event Action<Transform> OnAnyEnemyDamaged;
 
     private void Awake()
     {
@@ -24,6 +25,7 @@ public class EnemyHP : MonoBehaviour, IDamageable
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
         OnDamaged?.Invoke(damage, damager);
+        OnAnyEnemyDamaged?.Invoke(transform);
 
         if (IsDead)
         {

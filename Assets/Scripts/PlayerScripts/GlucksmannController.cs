@@ -8,30 +8,28 @@ using TMPro;
 
 public class GlucksmannController : MonoBehaviour
 {
-    [Header("Movement Settings")] [SerializeField]
-    private float moveSpeed = 5f;
-
+    [Header("Movement Settings")] 
+    [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float groundAcceleration = 75f;
     [SerializeField] private float groundDeceleration = 60f;
     [SerializeField] private float airAcceleration = 35f;
     [SerializeField] private float airDeceleration = 15f;
     [SerializeField] private float turnAroundMultiplier = 2.2f;
 
-    [Header("Jump and Gravity")] [SerializeField]
-    private float jumpSpeed = 10f;
-
+    [Header("Jump and Gravity")] 
+    [SerializeField] private float jumpSpeed = 10f;
     [SerializeField] private float upwardsGravity = 32f;
     [SerializeField] private float fallingGravity = 48f;
     [SerializeField] private float maxFallSpeed = 28f;
     [SerializeField, Range(0f, 1f)] private float jumpCutMultiplier = 0.7f;
 
-    [Header("Crouch Settings")] [SerializeField]
-    private Vector3 originalScale = new Vector3(0.7f, 1f, 1f);
-
+    [Header("Crouch Settings")] 
+    [SerializeField] private Vector3 originalScale = new Vector3(0.7f, 1f, 1f);
     [SerializeField] private Vector3 crouchScale = new Vector3(0.7f, 0.5f, 1f);
     [SerializeField] private float crouchTweenDuration = 0.12f;
 
-    [Header("Misc")] [SerializeField] private float coyoteTime = 0.12f;
+    [Header("Misc")] 
+    [SerializeField] private float coyoteTime = 0.12f;
     [SerializeField] private float jumpBufferTime = 0.14f;
     [SerializeField] private float apexThreshold = 2.5f;
     [SerializeField, Range(0.1f, 1f)] private float apexGravityMultiplier = 0.55f;
@@ -39,13 +37,18 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private float longJumpUpSpeed = 9.5f;
     [SerializeField] private float minLongJumpMoveInput = 0.5f;
 
-    [Header("References")] [SerializeField]
-    private Transform cameraTransform;
+    [Header("References")] 
+    [SerializeField] private Transform cameraTransform;
 
-    [Header("Particles")] [SerializeField] private ParticleSystem landingParticles;
+    [Header("Particles")] 
+    [SerializeField] private ParticleSystem landingParticles;
     [SerializeField] private ParticleSystem jumpParticles;
+    [SerializeField] private ParticleSystem lightShootingParticles;
+    [SerializeField] private ParticleSystem heavyShootingParticles;
+    [SerializeField] private ParticleSystem chargeParticles;
 
-    [Header("Combat")] [SerializeField] private FalafelDamager falafelPrefab;
+    [Header("Combat")] 
+    [SerializeField] private FalafelDamager falafelPrefab;
     [SerializeField] private FalafelDamager chargedFalafelPrefab;
     [SerializeField] private int maxAmmunition;
     [SerializeField] private float reloadTime;
@@ -69,7 +72,8 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI reloadText;
     [SerializeField] private float blinkDuration = 0.5f;
 
-    [Header("Audio")] [SerializeField] private AudioSource chargeSound;
+    [Header("Audio")] 
+    [SerializeField] private AudioSource chargeSound;
     [SerializeField] private AudioClip enemyDeathVoiceClip;
 
     [Header("Ground Detection")] 
@@ -81,6 +85,8 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private bool canChargeShot;
     [SerializeField] private bool canLongJump;
     [SerializeField] private bool isDamageBuffed;
+    [SerializeField] private bool isPixelatedScreen;
+    [SerializeField] private bool hasImpactFrames;
 
     [Header("Modifiers")] 
     [Range(0, 3), SerializeField] private float moveSpeedMultiplier = 1f;
@@ -383,25 +389,34 @@ public class GlucksmannController : MonoBehaviour
                 if (!canChargeShot)
                 {
                     if (context.performed && isAiming)
+                    {
                         Shoot(falafelPrefab);
+                        lightShootingParticles.Play();
+                    }
                 }
                 else
                 {
                     if (context.started && isAiming && shootTimer <= 0f)
                     {
                         isCharging = true;
+                        chargeParticles.Play();
                         chargeTimer = 0f;
                     }
                     else if (context.canceled && isCharging)
                     {
                         bool isFullyCharged = chargeTimer >= ChargeDuration && chargedFalafelPrefab != null;
                         FalafelDamager prefabToFire = isFullyCharged ? chargedFalafelPrefab : falafelPrefab;
-
+                        ParticleSystem particleToPlay = isFullyCharged ? heavyShootingParticles : lightShootingParticles;
+                        
                         isCharging = false;
+                        chargeParticles.Stop();
                         chargeTimer = 0f;
 
                         if (isAiming)
+                        {
                             Shoot(prefabToFire, isFullyCharged);
+                            particleToPlay.Play();
+                        }
                     }
                 }
 
@@ -543,10 +558,10 @@ public class GlucksmannController : MonoBehaviour
         }
 
         float elapsed = 0f;
-        while (elapsed < reloadTime)
+        while (elapsed < ReloadTime)
         {
             elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / reloadTime);
+            float progress = Mathf.Clamp01(elapsed / ReloadTime);
 
             foreach (Image img in reloadImages)
             {
@@ -633,5 +648,19 @@ public class GlucksmannController : MonoBehaviour
     public void ToggleDamageBoost(bool b)
     {
         isDamageBuffed = b;
+    }
+
+    public void TogglePixelatedScreen(bool b)
+    {
+        isPixelatedScreen = b;
+        if (isPixelatedScreen)
+            FullScreenShaderManager.instance.TurnOnPixelatedShader();
+        else
+            FullScreenShaderManager.instance.TurnOffPixelatedShader();
+    }
+
+    public void ToggleImpactFrames(bool b)
+    {
+        FullScreenShaderManager.AreImpactFramesEnabled = b;
     }
 }

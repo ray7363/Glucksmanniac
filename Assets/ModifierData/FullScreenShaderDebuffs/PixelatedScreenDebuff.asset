@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab29890f6444201ad5cbb5e68976970, type: 3}
+  m_Name: PixelatedScreenDebuff
+  m_EditorClassIdentifier: Assembly-CSharp::PixelatedScreenDebuff
+  modifierName: 8 bit
+  description: Makes the entire game pixelated aside from UIs. Permanent.
+  category: 12
+  duration: 0
