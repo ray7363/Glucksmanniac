@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ModifierManager : MonoBehaviour
 {
@@ -15,22 +16,43 @@ public class ModifierManager : MonoBehaviour
 
     public ModifierChoice[] CurrentChoices => currentChoices;
 
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+    }
+    
+    
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        glucksmann = FindAnyObjectByType<GlucksmannController>();
+
+        if (glucksmann == null) return;
+        
+        foreach (ActiveModifier modifier in activeModifiers)
+        {
+            modifier.data.Apply(glucksmann);
+        }
+    }
+    
     public void GenerateChoices()
     {
         List<ModifierChoice> possibleChoices = new List<ModifierChoice>();
 
         foreach (BuffData buff in buffs)
         {
-            if (!IsCategoryAvailable(buff.Category))
-                continue;
-
             foreach (DebuffData debuff in debuffs)
             {
-                if (!IsCategoryAvailable(debuff.Category))
-                    continue;
-
-                if (buff.Category == debuff.Category)
-                    continue;
+                if (buff.Category == debuff.Category) continue;
 
                 possibleChoices.Add(new ModifierChoice(buff, debuff));
             }
@@ -43,25 +65,33 @@ public class ModifierManager : MonoBehaviour
         {
             int index = Random.Range(0, possibleChoices.Count);
             ModifierChoice choice = possibleChoices[index];
-
             currentChoices[i] = choice;
 
-            possibleChoices.RemoveAll(x =>
-                x.buff == choice.buff || x.debuff == choice.debuff);
+            possibleChoices.RemoveAll(x => x.buff == choice.buff || x.debuff == choice.debuff);
         }
     }
 
-    private bool IsCategoryAvailable(ModifierCategory category)
+    /*private bool IsBuffCategoryAvailable(ModifierCategory category)
     {
         foreach (ActiveModifier modifier in activeModifiers)
         {
-            if (modifier.data.Category == category)
+            if (modifier.data is BuffData && modifier.data.Category == category)
                 return false;
         }
-
         return true;
     }
 
+    private bool IsDebuffCategoryAvailable(ModifierCategory category)
+    {
+        foreach (ActiveModifier modifier in activeModifiers)
+        {
+            if (modifier.data is DebuffData && modifier.data.Category == category)
+                return false;
+        }
+        return true;
+    }*/
+    
+    
     public void ApplyChoice(int index)
     {
         if (index < 0 || index >= currentChoices.Length)
@@ -81,10 +111,20 @@ public class ModifierManager : MonoBehaviour
 
     private void ApplyModifier(ModifierData modifier)
     {
-        modifier.Apply(glucksmann);
+        foreach (ActiveModifier active in activeModifiers)
+        {
+            if (active.data == modifier)
+            {
+                if (active.remainingDuration > 0 && modifier.Duration > 0)
+                {
+                    active.remainingDuration += modifier.Duration;
+                }
+                return;
+            }
+        }
 
-        activeModifiers.Add(
-            new ActiveModifier(modifier, modifier.Duration));
+        modifier.Apply(glucksmann);
+        activeModifiers.Add(new ActiveModifier(modifier, modifier.Duration));
     }
 
     public void AdvanceModifiers()

@@ -87,15 +87,18 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private bool isDamageBuffed;
     [SerializeField] private bool isPixelatedScreen;
     [SerializeField] private bool hasImpactFrames;
+    [SerializeField] private bool whatsappSounds;
+    [SerializeField] private bool isCardinalOnly;
 
     [Header("Modifiers")] 
-    [Range(0, 3), SerializeField] private float moveSpeedMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float jumpSpeedMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float gravityMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float maxFallSpeedMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float longJumpForwardSpeedMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float reloadTimeMultiplier = 1f;
-    [Range(0, 3), SerializeField] private float chargeDurationMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float moveSpeedMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float jumpSpeedMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float gravityMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float maxFallSpeedMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float longJumpForwardSpeedMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float reloadTimeMultiplier = 1f;
+    [Range(0, 5), SerializeField] private float chargeDurationMultiplier = 1f;
+    [SerializeField] private AudioClip whatsapp;
 
     public float MoveSpeed => moveSpeed * moveSpeedMultiplier;
     public float JumpSpeed => jumpSpeed * jumpSpeedMultiplier;
@@ -352,7 +355,16 @@ public class GlucksmannController : MonoBehaviour
         switch (context.action.name)
         {
             case "Move":
-                Move = context.ReadValue<Vector2>();
+                Vector2 input = context.ReadValue<Vector2>();
+
+                if (isCardinalOnly && input != Vector2.zero)
+                {
+                    input = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
+                        ? new Vector2(Mathf.Sign(input.x), 0f)
+                        : new Vector2(0f, Mathf.Sign(input.y));
+                }
+
+                Move = input;
                 break;
 
             case "Jump":
@@ -450,30 +462,31 @@ public class GlucksmannController : MonoBehaviour
 
         shootTimer = shootCooldown;
 
-        Ray aimRay = new Ray(cameraTransform.position, cameraTransform.forward);
+        float cameraToFirePointDepth = Vector3.Dot(firePoint.position - cameraTransform.position, cameraTransform.forward);
+        Vector3 rayOrigin = cameraTransform.position + cameraTransform.forward * Mathf.Max(0f, cameraToFirePointDepth);
+        Ray aimRay = new Ray(rayOrigin, cameraTransform.forward);
         Vector3 targetPoint = aimRay.GetPoint(maxAimDistance);
 
         if (Physics.Raycast(aimRay, out RaycastHit hit, maxAimDistance, aimLayerMask, QueryTriggerInteraction.Ignore))
         {
-            Vector3 toHit = hit.point - firePoint.position;
-            if (Vector3.Dot(toHit, cameraTransform.forward) > 0f)
-            {
-                float distFromFirePoint = toHit.magnitude;
-                targetPoint = distFromFirePoint < 1.5f
-                    ? firePoint.position + cameraTransform.forward * 1.5f
-                    : hit.point;
-            }
+            targetPoint = hit.point;
         }
 
         Vector3 toTarget = targetPoint - firePoint.position;
-        Vector3 shootDirection = toTarget.normalized;
+        if (toTarget.magnitude < 1.5f)
+        {
+            targetPoint = aimRay.GetPoint(3f);
+            toTarget = targetPoint - firePoint.position;
+        }
 
+        Vector3 shootDirection = toTarget.normalized;
         float safeSpawnOffset = Mathf.Min(0.6f, toTarget.magnitude * 0.5f);
         Vector3 spawnPosition = firePoint.position + shootDirection * safeSpawnOffset;
 
         FalafelDamager projectile = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
         if (isDamageBuffed) projectile.Damage *= 2;
         projectile.Launch(shootDirection);
+
         currentAmmunition = prefabToSpawn == falafelPrefab ? currentAmmunition - 1 : currentAmmunition - 3;
         Debug.Log(currentAmmunition);
 
@@ -662,5 +675,19 @@ public class GlucksmannController : MonoBehaviour
     public void ToggleImpactFrames(bool b)
     {
         FullScreenShaderManager.AreImpactFramesEnabled = b;
+    }
+
+    public void ToggleWhatsappToBreakSilence(bool b)
+    {
+        whatsappSounds = b;
+        if (whatsappSounds)
+            SilenceBrokenManager.instance.AddBrokenSound(whatsapp);
+        else 
+            SilenceBrokenManager.instance.ClearBrokenSounds();
+    }
+
+    public void ToggleCardinalMovement(bool b)
+    {
+        isCardinalOnly = b;
     }
 }

@@ -13,4 +13,6 @@ public enum ModifierCategory
     LongJumpToggle,
     PixelatedScreenShader,
     ImpactFramesShader,
+    WhatsappSound,
+    CardinalMovements,
 }

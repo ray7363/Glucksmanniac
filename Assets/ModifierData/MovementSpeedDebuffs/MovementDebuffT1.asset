@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MovementDebuffT1
   m_EditorClassIdentifier: Assembly-CSharp::MovementSpeedDebuff
   modifierName: Laziness 1
-  description: Reduces your movement speed by 33%. Lasts for 6 levels.
+  description: Reduces your movement speed by 10%. Lasts for 6 levels.
   category: 0
   duration: 6
-  multiplier: 0.67
+  multiplier: 0.9

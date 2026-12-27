@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: JumpDebuffT2
   m_EditorClassIdentifier: Assembly-CSharp::JumpHeightDebuff
   modifierName: Jump Penalty 2
-  description: Decreases your jump height by 50%. lasts for 4 levels
+  description: Decreases your jump height by 20%. lasts for 4 levels
   category: 1
   duration: 4
-  multiplier: 0.5
+  multiplier: 0.8

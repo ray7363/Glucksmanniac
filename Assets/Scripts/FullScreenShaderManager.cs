@@ -40,7 +40,7 @@ public class FullScreenShaderManager : MonoBehaviour
         impactShader.SetFloat("_Active", 0);
     }
 
-    public void TurnOnPixelatedShader() => pixelShader.SetFloat("_PixelDensity", 20);
+    public void TurnOnPixelatedShader() => pixelShader.SetFloat("_PixelDensity", 15);
 
     public void TurnOffPixelatedShader() => pixelShader.SetFloat("_PixelDensity", 1);
 
