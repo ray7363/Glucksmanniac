@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FalafelDamager
   damage: 20
-  knockbackForce: 6
+  knockbackForce: 25
   speed: 100
   lifetime: 3
 --- !u!54 &4868288815501115730

@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GlucksmannHP : MonoBehaviour, IDamageable
 {
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float invulnerabilityDuration = 0.5f;
+    [SerializeField] private Image hpImage;
 
     private float currentHealth;
     private float nextDamageTime;
@@ -28,7 +30,8 @@ public class GlucksmannHP : MonoBehaviour, IDamageable
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
         nextDamageTime = Time.time + invulnerabilityDuration;
-
+        UpdateHPImage();
+        
         OnDamaged?.Invoke(damage, damager);
 
         if (IsDead)
@@ -37,6 +40,11 @@ public class GlucksmannHP : MonoBehaviour, IDamageable
         }
     }
 
+    private void UpdateHPImage()
+    {
+        hpImage.fillAmount = Mathf.Clamp01(currentHealth / MaxHealth);
+    }
+    
     private void Die()
     {
         OnDeath?.Invoke();

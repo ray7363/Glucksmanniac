@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyHP : MonoBehaviour, IDamageable
 {
     [SerializeField] private float maxHealth;
     private float currentHealth;
+    private NavMeshAgent claude;
     
     public float MaxHealth => maxHealth;
     public float CurrentHealth => currentHealth;
@@ -17,6 +19,7 @@ public class EnemyHP : MonoBehaviour, IDamageable
     private void Awake()
     {
         currentHealth = maxHealth;
+        claude = GetComponent<NavMeshAgent>();
     }
 
     public void TakeDamage(float damage, IDamager damager)
@@ -38,5 +41,12 @@ public class EnemyHP : MonoBehaviour, IDamageable
         OnEnemyDeath?.Invoke();
         OnAnyEnemyDeath?.Invoke(this);
         Destroy(gameObject);
+    }
+    
+    
+    public void Knockback(Transform sourceTransform, float knockbackForce)
+    {
+        Vector3 direction = (transform.position - sourceTransform.position).normalized;
+        claude.Move(direction * knockbackForce * Time.deltaTime);
     }
 }

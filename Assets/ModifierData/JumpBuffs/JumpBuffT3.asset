@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: JumpBuffT3
   m_EditorClassIdentifier: Assembly-CSharp::JumpHeightBuff
   modifierName: Jump Boost 3
-  description: Doubles your jump height. lasts for 3 levels.
+  description: Increases your jump height by 50%. lasts for 2 levels.
   category: 1
-  duration: 3
-  multiplier: 2
+  duration: 2
+  multiplier: 1.5

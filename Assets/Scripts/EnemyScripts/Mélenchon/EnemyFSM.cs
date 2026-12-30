@@ -19,13 +19,25 @@ public class EnemyFSM : MonoBehaviour
     public EnemyBaseState currentState;
     public WanderState wanderState;
     public ChaseState chaseState;
+    public bool isAlerted;
+    private EnemyHP hp;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-
+        hp = GetComponent<EnemyHP>();
         wanderState = new WanderState(this);
         chaseState = new ChaseState(this);
+    }
+
+    private void OnEnable()
+    {
+        hp.OnDamaged += OnDamage;
+    }
+
+    private void OnDisable()
+    {
+        hp.OnDamaged -= OnDamage;
     }
 
     private void Start()
@@ -58,5 +70,11 @@ public class EnemyFSM : MonoBehaviour
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, loseInterestRange);
+    }
+
+    private void OnDamage(float ignorethis, IDamager ignorethisaswell)
+    {
+        isAlerted = true;
+        if (currentState is not ChaseState) SwitchState(chaseState);
     }
 }

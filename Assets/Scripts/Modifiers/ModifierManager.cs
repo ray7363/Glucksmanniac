@@ -4,6 +4,8 @@ using UnityEngine.SceneManagement;
 
 public class ModifierManager : MonoBehaviour
 {
+    public static ModifierManager instance;
+    
     [Header("Modifier Pools")]
     [SerializeField] private BuffData[] buffs;
     [SerializeField] private DebuffData[] debuffs;
@@ -11,16 +13,42 @@ public class ModifierManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private GlucksmannController glucksmann;
 
-    private List<ActiveModifier> activeModifiers = new List<ActiveModifier>();
+    [Header("Reroll settings")] 
+    [SerializeField] private int maxRerolls = 3;
+    private int currentRerolls;
+    public int CurrentRerolls => currentRerolls;
+
+    public List<ActiveModifier> activeModifiers = new List<ActiveModifier>();
     private ModifierChoice[] currentChoices = new ModifierChoice[2];
 
     public ModifierChoice[] CurrentChoices => currentChoices;
 
     private void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
         DontDestroyOnLoad(gameObject);
+        ResetRerolls();
+    }
+
+    public void ResetRerolls()
+    {
+        currentRerolls = maxRerolls;
     }
     
+    public bool RerollChoices()
+    {
+        if (currentRerolls <= 0) return false;
+
+        currentRerolls--;
+        GenerateChoices();
+        return true;
+    }
     
     private void OnEnable()
     {
@@ -50,8 +78,11 @@ public class ModifierManager : MonoBehaviour
 
         foreach (BuffData buff in buffs)
         {
+            if (IsPermanentModifierActive(buff)) continue;
+
             foreach (DebuffData debuff in debuffs)
             {
+                if (IsPermanentModifierActive(debuff)) continue;
                 if (buff.Category == debuff.Category) continue;
 
                 possibleChoices.Add(new ModifierChoice(buff, debuff));
@@ -66,11 +97,22 @@ public class ModifierManager : MonoBehaviour
             int index = Random.Range(0, possibleChoices.Count);
             ModifierChoice choice = possibleChoices[index];
             currentChoices[i] = choice;
-
             possibleChoices.RemoveAll(x => x.buff == choice.buff || x.debuff == choice.debuff);
         }
     }
 
+    private bool IsPermanentModifierActive(ModifierData modifier)
+    {
+        foreach (ActiveModifier active in activeModifiers)
+        {
+            if (active.data == modifier && modifier.Duration == 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    
     /*private bool IsBuffCategoryAvailable(ModifierCategory category)
     {
         foreach (ActiveModifier modifier in activeModifiers)
@@ -144,5 +186,21 @@ public class ModifierManager : MonoBehaviour
                 activeModifiers.RemoveAt(i);
             }
         }
+    }
+    
+    public void ResetRun()
+    {
+        if (glucksmann != null)
+        {
+            foreach (ActiveModifier modifier in activeModifiers)
+            {
+                modifier.data.Remove(glucksmann);
+            }
+        }
+
+        activeModifiers.Clear();
+        currentChoices[0] = null;
+        currentChoices[1] = null;
+        ResetRerolls();
     }
 }

@@ -16,10 +16,14 @@ public class ChaseState : EnemyBaseState
 
         float distance = Vector3.Distance(enemy.transform.position, enemy.player.position);
 
-        if (distance > enemy.loseInterestRange)
+        
+        if (!enemy.isAlerted)
         {
-            enemy.SwitchState(enemy.wanderState);
-            return;
+            if (distance > enemy.loseInterestRange)
+            {
+                enemy.SwitchState(enemy.wanderState);
+                return;
+            }
         }
 
         enemy.agent.SetDestination(enemy.player.position);

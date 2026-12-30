@@ -33,13 +33,14 @@ public class FalafelDamager : MonoBehaviour, IDamager
     {
         if (other.CompareTag("Player")) return;
 
-        if (other.TryGetComponent<IDamageable>(out var target))
+        if (other.TryGetComponent<EnemyHP>(out var target))
         {
             target.TakeDamage(damage, this);
-            Destroy(gameObject);
+            target.Knockback(SourceTransform, KnockbackForce);
+            if (damage < 30f) Destroy(gameObject);
         }
 
-        if (!other.isTrigger)
+        if (!other.isTrigger && Damage < 30f)
         {
             Destroy(gameObject);
         }

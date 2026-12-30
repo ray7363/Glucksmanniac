@@ -57,6 +57,7 @@ public class GlucksmannController : MonoBehaviour
     [SerializeField] private float maxAimDistance = 100f;
     [SerializeField] private LayerMask aimLayerMask = ~0;
     [SerializeField] private float shootCooldown = 0.25f;
+    [SerializeField] private Image[] currentAmmoImages;
 
     [Header("Aiming & Cameras")] 
     [SerializeField] private CinemachineCamera platformerCamera;
@@ -75,6 +76,9 @@ public class GlucksmannController : MonoBehaviour
     [Header("Audio")] 
     [SerializeField] private AudioSource chargeSound;
     [SerializeField] private AudioClip enemyDeathVoiceClip;
+    [SerializeField] private AudioClip heavyFalafelShootSound;
+    [SerializeField] private AudioClip falafelShootSound;
+    [SerializeField] private AudioClip hitSound;
 
     [Header("Ground Detection")] 
     [SerializeField] private Transform groundCheck;
@@ -342,12 +346,14 @@ public class GlucksmannController : MonoBehaviour
     {
         pi.onActionTriggered += HandleActionTriggered;
         EnemyHP.OnAnyEnemyDeath += EnemyDeathEvents;
+        EnemyHP.OnAnyEnemyDamaged += EnemyDamageEvents;
     }
 
     private void OnDisable()
     {
         pi.onActionTriggered -= HandleActionTriggered;
         EnemyHP.OnAnyEnemyDeath -= EnemyDeathEvents;
+        EnemyHP.OnAnyEnemyDamaged -= EnemyDamageEvents;
     }
 
     private void HandleActionTriggered(InputAction.CallbackContext context)
@@ -451,6 +457,17 @@ public class GlucksmannController : MonoBehaviour
                 }
 
                 break;
+            case "Overview":
+                if (context.performed)
+                {
+                    ModifierSelectionUI.instance.TryOpenModifierOverview(true);
+                }
+
+                if (context.canceled)
+                {
+                    ModifierSelectionUI.instance.TryOpenModifierOverview(false);
+                }
+                break;
         }
     }
 
@@ -486,8 +503,10 @@ public class GlucksmannController : MonoBehaviour
         FalafelDamager projectile = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
         if (isDamageBuffed) projectile.Damage *= 2;
         projectile.Launch(shootDirection);
+        SoundFXManager.instance.PlaySound(prefabToSpawn == falafelPrefab ? falafelShootSound : heavyFalafelShootSound, transform, 0.5f);
 
         currentAmmunition = prefabToSpawn == falafelPrefab ? currentAmmunition - 1 : currentAmmunition - 3;
+        UpdateAmmoImages();
         Debug.Log(currentAmmunition);
 
         if (isCharged && chargeImpulseSource != null)
@@ -549,6 +568,14 @@ public class GlucksmannController : MonoBehaviour
         reloadCoroutine = StartCoroutine(Reload());
     }
 
+    private void UpdateAmmoImages()
+    {
+        foreach (Image ammo in currentAmmoImages)
+        {
+            ammo.fillAmount = (float)currentAmmunition / maxAmmunition;
+        }
+    }
+
     
     private IEnumerator Reload()
     {
@@ -582,12 +609,23 @@ public class GlucksmannController : MonoBehaviour
                     img.fillAmount = progress;
             }
 
+            foreach (Image img in currentAmmoImages)
+            {
+                if (img != null)
+                    img.fillAmount = (float)currentAmmunition / maxAmmunition + progress;
+            }
+
             yield return null;
         }
         currentAmmunition = maxAmmunition;
         isReloading = false;
         reloadCoroutine = null;
         ResetReloadUI();
+    }
+
+    private void EnemyDamageEvents(Transform ignorethat)
+    {
+        SoundFXManager.instance.PlaySound(hitSound, ignorethat);
     }
     
     private void ResetReloadUI()

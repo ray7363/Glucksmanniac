@@ -70,4 +70,14 @@ public class FullScreenShaderManager : MonoBehaviour
         impactShader.SetFloat("_Active", 0);
         impactCoroutine = null;
     }
+
+    public void ResetEffects()
+    {
+        if (impactCoroutine != null) StopCoroutine(impactCoroutine);
+        impactCoroutine = null;
+        Time.timeScale = 1;
+        AreImpactFramesEnabled = false;
+        TurnOffPixelatedShader();
+        impactShader.SetFloat("_Active", 0);
+    }
 }

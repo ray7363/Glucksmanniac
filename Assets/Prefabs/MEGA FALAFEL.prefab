@@ -71,6 +71,7 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: f469ae600d2427e2cb7828ade59d9372, type: 2}
   - {fileID: -876546973899608171, guid: a73a182b9d8262d47b83c54615bef5a2, type: 3}
+  - {fileID: -876546973899608171, guid: d92a15dfa736d6b63b349041a60a3afe, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -128,7 +129,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FalafelDamager
   damage: 100
-  knockbackForce: 20
+  knockbackForce: 100
   speed: 100
   lifetime: 3
 --- !u!54 &4868288815501115730
