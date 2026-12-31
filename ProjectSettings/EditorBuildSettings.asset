@@ -8,5 +8,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/SampleScene 2.unity
+    guid: 21ba76b3b284193ddb3b2cc9fc47e4ff
+  - enabled: 1
+    path: Assets/Scenes/SampleScene 1.unity
+    guid: 43e3be542aa58efda95e08cefc232981
+  - enabled: 1
+    path: Assets/Scenes/SampleScene 3.unity
+    guid: 88065c567b866cf5f87458f903e2b7f1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

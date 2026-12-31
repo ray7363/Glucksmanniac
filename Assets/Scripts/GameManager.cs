@@ -19,7 +19,7 @@ public class GameManager : MonoBehaviour
     private float checkTimer; // for optimization, searching every frame isn't optimal
     private float enemySpawnTimer;
 
-    public float EnemySpawnRate => SceneManager.GetActiveScene().buildIndex == 0 ? Mathf.Infinity : enemySpawnRate;
+    public float EnemySpawnRate => SceneManager.GetActiveScene().buildIndex == 0 ? Mathf.Infinity : SceneManager.GetActiveScene().buildIndex == 2 ? enemySpawnRate -1.5f : SceneManager.GetActiveScene().buildIndex == 3 ? enemySpawnRate - 3.7f : enemySpawnRate;
 
     private void Awake()
     {

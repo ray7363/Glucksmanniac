@@ -1736,7 +1736,9 @@ MonoBehaviour:
 
     shift pour s''accroupir
 
-    tab pour voir les modifieurs actifs '
+    tab pour voir les modifieurs actifs
+
+    R pour Recharger son arme '
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf20a02f26a027b06ba29457464152c4, type: 2}
   m_sharedMaterial: {fileID: 6794681176754601502, guid: cf20a02f26a027b06ba29457464152c4, type: 2}
@@ -1876,7 +1878,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -6.39, y: 3.65}
+  m_AnchoredPosition: {x: -6.39, y: 4.89}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &231605445
@@ -4607,7 +4609,7 @@ MonoBehaviour:
       Enabled: 1
       Input:
         InputAction: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-        Gain: 15
+        Gain: -15
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
@@ -8961,7 +8963,7 @@ MonoBehaviour:
       Enabled: 1
       Input:
         InputAction: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-        Gain: 8
+        Gain: 12
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
@@ -8972,7 +8974,7 @@ MonoBehaviour:
       Enabled: 1
       Input:
         InputAction: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-        Gain: 8
+        Gain: -12
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
@@ -9391,8 +9393,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   glucksmann: {fileID: 0}
   enemyPrefab: {fileID: 4125914620149256805, guid: 83022458007722034b6cbb2ecfab580c, type: 3}
-  enemySpawnRange: 20
-  enemySpawnRate: 5
+  enemySpawnRange: 10
+  enemySpawnRate: 4
   modManager: {fileID: 840050672}
   modifierSelectionUI: {fileID: 1735931831}
 --- !u!4 &1471249481
