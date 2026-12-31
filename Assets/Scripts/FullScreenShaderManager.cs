@@ -24,7 +24,7 @@ public class FullScreenShaderManager : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
-        pixelShader.SetFloat("_PixelDensity", 1);
+        pixelShader.SetFloat("_PixelDensity", 0.1f);
         impactShader.SetFloat("_Active", 0);
         AreImpactFramesEnabled = false;
     }
